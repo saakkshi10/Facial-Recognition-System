@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Engine Admin Room{% endblock %}
+
+{% block content %}
+<div class="row g-4 pt-3 pb-5">
+    <!-- Sidebar -->
+    <div class="col-lg-3 col-md-4 mb-3">
+        <div class="admin-sidebar shadow-lg sticky-md-top" style="z-index:100; top: 20px;">
+            <div class="p-4 border-bottom border-secondary text-center">
+                <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center p-3 mb-2 shadow">
+                    <i class="fa-solid fa-user-tie fa-2x text-white"></i>
+                </div>
+                <h5 class="text-white mb-0 fw-bold">Admin Portal</h5>
+                <small class="text-muted"><i class="fa-solid fa-database text-success me-1"></i>SQLite Connected</small>
+            </div>
+            
+            <div class="nav flex-row flex-md-column nav-pills p-2" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                <a class="nav-link active" id="add-tab" data-bs-toggle="pill" href="#add" role="tab" aria-selected="true">
+                    <i class="fa-solid fa-file-circle-plus me-2"></i> Register New Face
+                </a>
+                <a class="nav-link" id="manage-tab" data-bs-toggle="pill" href="#manage" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-address-book me-2"></i> Database View
+                </a>
+                <a class="nav-link" id="logs-tab" data-bs-toggle="pill" href="#logs" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-clock-rotate-left me-2"></i> Search History
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-lg-9 col-md-8">
+        <div class="tab-content" id="nav-tabContent">
+            
+            <!-- Tab 1: Add Record -->
+            <div class="tab-pane fade show active" id="add" role="tabpanel">
+                <div class="card shadow border-0 overflow-hidden">
+                    <div class="card-header bg-dark text-white p-3">
+                        <h5 class="mb-0 fw-bold"><i class="fa-solid fa-upload me-2 text-primary"></i>Register a Photo to Database</h5>
+                    </div>
+                    <div class="card-body p-4 bg-white">
+                        <div class="alert alert-info border-info d-flex align-items-center mb-4 shadow-sm rounded-3">
+                            <i class="fa-solid fa-circle-question fa-2x me-3 text-info"></i>
+                            <div>
+                                <strong class="text-dark">How to use for College Demo:</strong><br>
+                                <span class="small text-muted">Upload a clear photo of a person's face here and fill in their mock details. It will extract their features into the SQLite DB. Then, go back to the Home page and scan that same person (or a different photo of them) to watch the AI match it!</span>
+                            </div>
+                        </div>
+
+                        <form action="{{ url_for('add_criminal') }}" method="POST" enctype="multipart/form-data">
+                            <div class="row g-3">
+                                <div class="col-md-6 form-floating">
+                                    <input type="text" name="first_name" class="form-control" id="fname" placeholder="First Name" required>
+                                    <label for="fname" class="ms-2">First Name *</label>
+                                </div>
+                                <div class="col-md-6 form-floating">
+                                    <input type="text" name="last_name" class="form-control" id="lname" placeholder="Last Name" required>
+                                    <label for="lname" class="ms-2">Last Name *</label>
+                                </div>
+                                
+                                <div class="col-md-6 form-floating">
+                                    <input type="text" name="alias" class="form-control" id="alias" placeholder="Alias">
+                                    <label for="alias" class="ms-2">Known Alias (Optional)</label>
+                                </div>
+                                <div class="col-md-6 form-floating">
+                                    <input type="date" name="dob" class="form-control" id="dob">
+                                    <label for="dob" class="ms-2">Date of Birth</label>
+                                </div>
+                                
+                                <div class="col-md-4 form-floating">
+                                    <select name="gender" class="form-select" id="gender">
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                        <option>Other</option>
+                                    </select>
+                                    <label for="gender" class="ms-2">Gender</label>
+                                </div>
+                                <div class="col-md-4 form-floating">
+                                    <input type="text" name="blood_group" class="form-control" id="blood" placeholder="A+">
+                                    <label for="blood" class="ms-2">Blood Group</label>
+                                </div>
+                                <div class="col-md-4 form-floating">
+                                    <select name="danger_level" class="form-select" id="danger">
+                                        <option value="Low">Low</option>
+                                        <option value="Medium" selected>Medium</option>
+                                        <option value="High">High</option>
+                                        <option value="Extreme">Extreme</option>
+                                    </select>
+                                    <label for="danger" class="ms-2">Threat Level</label>
+                                </div>
+                                
+                                <div class="col-12 mt-4">
+                                    <label class="form-label fw-bold text-dark"><i class="fa-solid fa-list-check me-2"></i>Mock Crime Details</label>
+                                    <textarea name="crime_details" rows="3" class="form-control rounded-3" placeholder="e.g. Wanted for grand theft auto..."></textarea>
+                                </div>
+                                
+                                <div class="col-12 mt-4 bg-light p-4 rounded-3 border border-2 border-dashed border-secondary text-center position-relative">
+                                    <label class="form-label fw-bold d-block mb-3 fs-5"><i class="fa-regular fa-image me-2 text-primary"></i>Target Photo Upload</label>
+                                    <input type="file" name="image" id="admin-upload" class="form-control form-control-lg bg-white shadow-sm mx-auto w-md-75" accept="image/*" required>
+                                    <small class="text-muted d-block mt-2">Strictly requires a clear face looking into the camera. Uploads are securely saved to /static/dataset/</small>
+                                </div>
+                                
+                                <div class="col-12 mt-4 text-end">
+                                    <hr class="mb-4">
+                                    <button type="submit" class="btn btn-primary btn-lg px-5 shadow rounded-pill fw-bold">
+                                        <i class="fa-solid fa-cloud-arrow-up me-2"></i> Register into SQLite
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 2: Manage (Static view for project demo) -->
+            <div class="tab-pane fade" id="manage" role="tabpanel">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-secondary text-white p-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold"><i class="fa-solid fa-users-viewfinder me-2"></i>Current Roster</h5>
+                        <span class="badge bg-light text-dark">{{ criminals|length }} Entries</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped align-middle mb-0">
+                                <thead class="table-light text-muted small text-uppercase font-monospace tracking-wide">
+                                    <tr>
+                                        <th class="ps-4">ID</th>
+                                        <th>Target</th>
+                                        <th>Name</th>
+                                        <th>Threat</th>
+                                        <th class="pe-4 text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for criminal in criminals %}
+                                    <tr class="transition-all">
+                                        <td class="ps-4 text-muted fw-bold">#{{ '%04d' % criminal[0] }}</td>
+                                        <td>
+                                            {% if criminal[9] %}
+                                            <img src="{{ url_for('static', filename=criminal[9].replace('static/', '')) }}" width="45" height="45" class="rounded-circle object-fit-cover shadow-sm border border-2 border-white">
+                                            {% else %}
+                                            <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center text-white shadow-sm" style="width: 45px; height: 45px;"><i class="fa-solid fa-user"></i></div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-dark">{{ criminal[1] }} {{ criminal[2] }}</div>
+                                            <div class="small text-muted">{{ criminal[3]|default('No Alias', true) }}</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill fw-medium {% if criminal[8] == 'Extreme' or criminal[8] == 'High' %}bg-danger{% elif criminal[8] == 'Medium' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                                <i class="fa-solid fa-circle fa-2xs me-1"></i> {{ criminal[8] }}
+                                            </span>
+                                        </td>
+                                        <td class="pe-4 text-end">
+                                            <form action="{{ url_for('delete_criminal', id=criminal[0]) }}" method="POST" class="d-inline" onsubmit="return confirm('Erase vector embeddings and record from Database?');">
+                                                <button class="btn btn-sm btn-outline-danger rounded-circle p-2 px-3 shadow-sm hover-elevate transition-all" type="submit" title="Delete Data"><i class="fa-solid fa-trash-can"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-5 text-muted">
+                                            <i class="fa-solid fa-folder-open fa-3x mb-3 opacity-25"></i>
+                                            <h5>Database Empty</h5>
+                                            <p class="small">Upload targets through the Register tab to build your facial vectors.</p>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Search Logs -->
+            <div class="tab-pane fade" id="logs" role="tabpanel">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-dark text-white p-3">
+                        <h5 class="mb-0 fw-bold"><i class="fa-solid fa-terminal me-2 text-success"></i>System Search Logs</h5>
+                    </div>
+                    <div class="card-body p-0">
+                         <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light text-muted small">
+                                    <tr>
+                                        <th class="ps-4">Timestamp</th>
+                                        <th>Target Matched</th>
+                                        <th>Confidence</th>
+                                        <th class="pe-4">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="font-monospace small">
+                                    {% for log in logs %}
+                                    <tr>
+                                        <td class="ps-4 text-muted">{{ log[5].split('.')[0] if '.' in log[5]|string else log[5] }}</td>
+                                        <td>{% if log[3] %}Record #{{ '%04d' % log[3] }}{% else %}<span class="text-muted">N/A</span>{% endif %}</td>
+                                        <td>{% if log[4] %}<span class="text-success fw-bold">{{ log[4] }}%</span>{% else %}<span class="text-muted">0.0%</span>{% endif %}</td>
+                                        <td class="pe-4">
+                                            {% if log[2] %}
+                                            <span class="badge bg-success-subtle border border-success text-success px-2 py-1"><i class="fa-solid fa-check me-1"></i> Match Found</span>
+                                            {% else %}
+                                            <span class="badge bg-danger-subtle border border-danger text-danger px-2 py-1"><i class="fa-solid fa-xmark me-1"></i> Not Detected</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-center py-5 text-muted">No API request logs recorded yet.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

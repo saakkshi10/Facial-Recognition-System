@@ -1,0 +1,243 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* General Styles */
+body {
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    font-family: 'Poppins', sans-serif;
+    color: #2c3e50;
+    min-height: 100vh;
+}
+
+.navbar {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%) !important;
+}
+
+.navbar-brand {
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+/* Glassmorphism Cards */
+.card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+}
+
+.card-header {
+    border-bottom: none;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.95rem;
+}
+
+/* Dashboard Video Container - Fully Responsive */
+#video-container {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: #0f172a;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+    aspect-ratio: 4/3; /* Maintains standard webcam aspect ratio */
+}
+
+#video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Ensures video scales nicely on phones */
+    display: block;
+    transform: rotateY(180deg); /* Mirror effect for webcam */
+}
+
+#canvas {
+    display: none;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 10px 20px;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    transform: scale(1.02);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    border: none;
+}
+
+.btn-danger:hover {
+    transform: scale(1.02);
+}
+
+/* Match Result Styles */
+.match-result-card {
+    display: none;
+    animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.match-success .card-header {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+}
+
+.match-fail .card-header {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+}
+
+.criminal-img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%; /* Circle image for modern look */
+    border: 4px solid #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Admin Sidebar Responsive */
+.admin-sidebar {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    color: white;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.admin-sidebar a {
+    color: #94a3b8;
+    text-decoration: none;
+    padding: 15px 20px;
+    display: block;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.admin-sidebar a:hover, .admin-sidebar a.active {
+    background-color: rgba(255,255,255,0.05);
+    color: #fff;
+    border-left: 4px solid #3b82f6;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 768px) {
+    .criminal-img {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .d-grid.gap-2.d-md-block button, 
+    .d-grid.gap-2.d-md-block form,
+    .d-grid.gap-2.d-md-block label {
+        width: 100%;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .admin-sidebar {
+        margin-bottom: 20px;
+    }
+    
+    .admin-sidebar .nav-pills {
+        display: flex;
+        flex-direction: row !important;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 10px;
+    }
+    
+    .admin-sidebar a {
+        border-left: none;
+        border-bottom: 4px solid transparent;
+        padding: 10px 15px;
+    }
+    
+    .admin-sidebar a.active {
+        border-left: none;
+        border-bottom: 4px solid #3b82f6;
+    }
+
+    /* Stack match info properly on small screens */
+    .d-flex.align-items-center {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .d-flex.align-items-center .me-4 {
+        margin-right: 0 !important;
+        margin-bottom: 15px;
+    }
+}
+
+/* 🟢 COOL AI SCANNER OVERLAY FX 🟢 */
+.scanner-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    display: none; /* Toggled by JS */
+    z-index: 5;
+}
+
+/* The frame around the face */
+.scanner-overlay::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 50%; height: 60%;
+    transform: translate(-50%, -50%);
+    border: 3px solid rgba(0, 255, 128, 0.7);
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(0, 255, 128, 0.2), inset 0 0 30px rgba(0, 255, 128, 0.2);
+}
+
+/* The moving laser line */
+.scanner-line {
+    position: absolute;
+    top: 0; left: 50%;
+    width: 60%; 
+    height: 4px;
+    background: rgba(0, 255, 128, 0.9);
+    box-shadow: 0 0 20px rgba(0, 255, 128, 1);
+    transform: translateX(-50%);
+    animation: scan-laser 2.5s infinite ease-in-out;
+}
+
+/* Top left corner brackets */
+.bracket-tl { position: absolute; top: 15%; left: 20%; width: 30px; height: 30px; border-top: 4px solid #00ff80; border-left: 4px solid #00ff80; border-radius: 8px 0 0 0; }
+.bracket-tr { position: absolute; top: 15%; right: 20%; width: 30px; height: 30px; border-top: 4px solid #00ff80; border-right: 4px solid #00ff80; border-radius: 0 8px 0 0; }
+.bracket-bl { position: absolute; bottom: 15%; left: 20%; width: 30px; height: 30px; border-bottom: 4px solid #00ff80; border-left: 4px solid #00ff80; border-radius: 0 0 0 8px; }
+.bracket-br { position: absolute; bottom: 15%; right: 20%; width: 30px; height: 30px; border-bottom: 4px solid #00ff80; border-right: 4px solid #00ff80; border-radius: 0 0 8px 0; }
+
+@keyframes scan-laser {
+    0% { top: 20%; opacity: 0; }
+    10% { opacity: 1; }
+    50% { top: 80%; opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 20%; opacity: 0; }
+}

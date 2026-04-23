@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Crime-ID Engine{% endblock %}
+
+{% block content %}
+<div class="row pt-3">
+    <!-- Camera/Upload Section -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-expand me-2"></i>Live Facial Scanner</span>
+                <span class="badge bg-primary rounded-pill">Engine Online</span>
+            </div>
+            <div class="card-body text-center p-4">
+                
+                <!-- Helper text for demo -->
+                <p class="text-muted small mb-3 text-start border-bottom border-light pb-2">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    <strong>Demo Mode:</strong> You can demonstrate by starting your webcam or uploading an image. To register a new face for testing, use the <a href="{{ url_for('admin_dashboard') }}" class="text-decoration-none fw-bold">Admin Panel</a>.
+                </p>
+
+                <!-- Video Stream Container -->
+                <div id="video-container" class="mb-4 position-relative">
+                    <video id="video" autoplay playsinline></video>
+                    
+                    <!-- NEW: Animated Scanning Box (Hidden by default) -->
+                    <div id="scanner-fx" class="scanner-overlay">
+                        <div class="bracket-tl"></div>
+                        <div class="bracket-tr"></div>
+                        <div class="bracket-bl"></div>
+                        <div class="bracket-br"></div>
+                        <div class="scanner-line"></div>
+                    </div>
+                    
+                    <!-- Loading overlay for video -->
+                    <div id="video-overlay" class="position-absolute top-50 start-50 translate-middle text-white text-center" style="display:none; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10; border-radius:12px; align-items:center; justify-content:center;">
+                        <div>
+                            <div class="spinner-grow text-primary mb-2" role="status"></div>
+                            <br><small>Analyzing Geometrics...</small>
+                        </div>
+                    </div>
+                    <canvas id="canvas"></canvas>
+                </div>
+                
+                <div class="d-grid gap-3 d-md-flex justify-content-md-center align-items-center mb-3">
+                    <button class="btn btn-primary px-4 py-2" id="start-btn">
+                        <i class="fa-solid fa-camera fa-lg me-2"></i> Start Camera
+                    </button>
+                    
+                    <button class="btn btn-danger px-4 py-2" id="capture-btn" disabled>
+                        <i class="fa-solid fa-fingerprint fa-lg me-2"></i> Scan Face
+                    </button>
+                    
+                    <span class="text-muted d-none d-md-inline" style="font-weight:600;">OR</span>
+                    
+                    <form id="upload-form" enctype="multipart/form-data" class="m-0">
+                        <input type="file" name="image" id="file-upload" accept="image/*" class="d-none" onchange="submitUpload()">
+                        <label for="file-upload" class="btn btn-dark px-4 py-2 m-0 w-100">
+                            <i class="fa-solid fa-cloud-arrow-up fa-lg me-2"></i> Upload Photo
+                        </label>
+                    </form>
+                </div>
+                
+                <div id="status-text" class="alert alert-secondary py-2 mt-4 mb-0 fw-medium small">
+                    <i class="fa-solid fa-power-off me-2"></i>System standing by... Open camera or explicitly upload a file.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100 match-result-card" id="result-card">
+            <div class="card-header bg-secondary text-white" id="result-header">
+                <i class="fa-solid fa-server me-2"></i> Matching Algorithm Output
+            </div>
+            
+            <div class="card-body position-relative d-flex flex-column justify-content-center p-4">
+                
+                <!-- Initial State Placeholder -->
+                <div id="initial-placeholder" class="text-center py-5">
+                    <img src="https://cdn-icons-png.flaticon.com/512/8662/8662283.png" alt="Face Scan" width="120" class="mb-4 opacity-50 filter-grayscale">
+                    <h5 class="text-muted fw-bold">Awaiting Input Data</h5>
+                    <p class="text-muted small px-4">The LBPH Facial Engine will triangulate encodings and search the SQLite database instantly upon receipt of an image.</p>
+                </div>
+
+                <!-- Match Found View -->
+                <div id="match-details" style="display:none;" class="w-100">
+                    <div class="d-flex align-items-center mb-4">
+                        <img src="" id="criminal-img" alt="Criminal" class="criminal-img me-4 bg-white shadow-sm">
+                        <div class="flex-grow-1">
+                            <h2 id="criminal-name" class="text-dark mb-0 fw-bold" style="letter-spacing: -0.5px;">John Doe</h2>
+                            <h6 class="text-muted mb-3 d-inline-block bg-light rounded px-2 py-1 border shadow-sm mt-2">Alias: <span id="criminal-alias" class="fw-bold">Unknown</span></h6>
+                            
+                            <!-- Confidence Metric -->
+                            <div class="d-flex justify-content-between align-items-end mb-1">
+                                <span class="fw-bold text-muted small">Similarity Index</span>
+                                <span id="confidence-text" class="fw-bold text-success" style="font-size: 1.2rem;">0%</span>
+                            </div>
+                            <div class="progress" style="height: 12px; border-radius:10px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);">
+                                <div id="confidence-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="text-muted opacity-25">
+                    
+                    <!-- Details Info Cards -->
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 border rounded text-center h-100 hover-shadow bg-light transition-all">
+                                <div class="text-muted small text-uppercase mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Threat</div>
+                                <h6 id="criminal-danger" class="mb-0 fw-bold text-danger">High</h6>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 border rounded text-center h-100 hover-shadow bg-light transition-all">
+                                <div class="text-muted small text-uppercase mb-1"><i class="fa-regular fa-calendar"></i> DOB</div>
+                                <h6 id="criminal-dob" class="mb-0 fw-bold">1990</h6>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 border rounded text-center h-100 hover-shadow bg-light transition-all">
+                                <div class="text-muted small text-uppercase mb-1"><i class="fa-solid fa-droplet"></i> Blood</div>
+                                <h6 id="criminal-blood" class="mb-0 fw-bold">O+</h6>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 border rounded text-center h-100 hover-shadow bg-light transition-all">
+                                <div class="text-muted small text-uppercase mb-1"><i class="fa-solid fa-venus-mars"></i> Sex</div>
+                                <h6 id="criminal-gender" class="mb-0 fw-bold">Male</h6>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 p-3 border rounded bg-light" style="border-left: 4px solid #dc3545 !important;">
+                        <span class="fw-bold text-dark text-uppercase small"><i class="fa-solid fa-gavel text-danger me-1"></i> Logged Offenses:</span>
+                        <p id="criminal-crimes" class="mb-0 mt-2 text-muted fw-medium font-monospace small"></p>
+                    </div>
+                </div>
+
+                <!-- No Match / Error View -->
+                <div id="no-match-details" class="text-center py-5" style="display:none;">
+                    <div class="mx-auto bg-light rounded-circle d-flex align-items-center justify-content-center mb-4 border shadow-sm" style="width:100px; height:100px;">
+                        <i id="status-icon" class="fa-solid fa-user-shield text-secondary fa-3x"></i>
+                    </div>
+                    <h3 id="no-match-msg" class="fw-bold text-dark">No Record Found</h3>
+                    <p class="text-muted px-md-5 mt-3">The biometric scan did not match any stored vectors in the SQLite database.</p>
+                    
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-dark mt-3 rounded-pill px-4">
+                        <i class="fa-solid fa-plus me-2"></i>Add to Database
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+    // Force show the result card layout nicely on boot
+    document.getElementById('result-card').style.display = 'flex';
+</script>
+{% endblock %}
